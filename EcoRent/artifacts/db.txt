@@ -1,0 +1,10 @@
+VehicleID  Name                   Make       Model    Year  FuelType  DailyRate
+---------  ---------------------  ---------  -------  ----  --------  ---------
+1          Tesla Model 3          Tesla      Model 3  2023  Electric  120.0    
+2          Toyota Prius           Toyota     Prius    2022  Hybrid    90.0     
+3          Nissan Leaf            Nissan     Leaf     2021  Electric  65.0     
+4          BMW i3                 BMW        i3       2020  Electric  95.0     
+5          Hyundai Kona Electric  Hyundai    Kona     2022  Electric  80.0     
+6          Chevrolet Bolt         Chevrolet  Bolt     2021  Electric  70.0     
+7          Ford Mustang Mach-E    Ford       Mach-E   2023  Electric  140.0    
+8          Kia Niro EV            Kia        Niro     2022  Electric  75.0     

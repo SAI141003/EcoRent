@@ -1,0 +1,44 @@
+@using Microsoft.AspNetCore.Identity
+@using EcoRent.Data
+@using Microsoft.EntityFrameworkCore
+@inject UserManager<ApplicationUser> UserManager
+@inject ApplicationDbContext DbContext
+
+@if (User.Identity?.IsAuthenticated == true)
+{
+    var userId = UserManager.GetUserId(User);
+    var totalPoints = DbContext.UserPoints.Where(p => p.UserId == userId).Sum(p => p.Points);
+    var badges = DbContext.UserBadges.Where(ub => ub.UserId == userId).Include(ub => ub.Badge).ToList();
+
+    <div class="user-stats card mb-3">
+        <div class="card-body">
+            <h6>Your Eco Stats</h6>
+            <div class="row text-center">
+                <div class="col-6">
+                    <div class="p-2">
+                        <div class="h4 text-success mb-1">@totalPoints</div>
+                        <small class="text-muted">Points</small>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="p-2">
+                        <div class="h4 text-primary mb-1">@badges.Count</div>
+                        <small class="text-muted">Badges</small>
+                    </div>
+                </div>
+            </div>
+            @if (badges.Any())
+            {
+                <div class="mt-2">
+                    <small class="text-muted d-block mb-1">Earned Badges:</small>
+                    <div class="d-flex flex-wrap gap-1">
+                        @foreach (var ub in badges)
+                        {
+                            <span class="badge bg-success">@ub.Badge?.Name</span>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+}

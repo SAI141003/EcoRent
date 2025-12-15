@@ -1,0 +1,190 @@
+@using EcoRent.Controllers
+@model CustomerDashboardViewModel
+@{
+    ViewData["Title"] = "Customer Dashboard";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1>Welcome back, @Model.User?.FirstName!</h1>
+                <a href="@Url.Action("BrowseVehicles")" class="btn btn-success">
+                    <i class="fas fa-car"></i> Browse Vehicles
+                </a>
+            </div>
+        </div>
+    </div>
+
+    @if (TempData["Message"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["Message"]
+            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                <span aria-hidden="true">&times;</span>
+            </button>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @TempData["Error"]
+            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                <span aria-hidden="true">&times;</span>
+            </button>
+        </div>
+    }
+
+    <!-- Active Bookings -->
+    @if (Model.ActiveBookings.Any())
+    {
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header bg-success text-white">
+                        <h5><i class="fas fa-car"></i> Active Rentals</h5>
+                    </div>
+                    <div class="card-body">
+                        @foreach (var booking in Model.ActiveBookings)
+                        {
+                            <div class="row mb-3">
+                                <div class="col-md-8">
+                                    <h6>@booking.Vehicle?.Name</h6>
+                                    <p class="mb-1">Rental Period: @booking.StartDate.ToString("MMM dd, yyyy") - @booking.EndDate.ToString("MMM dd, yyyy")</p>
+                                    <p class="mb-0">Daily Rate: $@booking.Vehicle?.DailyRate.ToString("F2")</p>
+                                </div>
+                                <div class="col-md-4 text-right">
+                                    <a href="@Url.Action("BookingDetails", new { bookingId = booking.BookingID })" class="btn btn-outline-success btn-sm">
+                                        View Details
+                                    </a>
+                                </div>
+                            </div>
+                            <hr />
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    <!-- Upcoming Bookings -->
+    @if (Model.UpcomingBookings.Any())
+    {
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header bg-info text-white">
+                        <h5><i class="fas fa-calendar-alt"></i> Upcoming Bookings</h5>
+                    </div>
+                    <div class="card-body">
+                        @foreach (var booking in Model.UpcomingBookings)
+                        {
+                            <div class="row mb-3">
+                                <div class="col-md-8">
+                                    <h6>@booking.Vehicle?.Name</h6>
+                                    <p class="mb-1">Rental Period: @booking.StartDate.ToString("MMM dd, yyyy") - @booking.EndDate.ToString("MMM dd, yyyy")</p>
+                                    <p class="mb-0">Status: <span class="badge badge-warning">@booking.Status</span></p>
+                                </div>
+                                <div class="col-md-4 text-right">
+                                    <a href="@Url.Action("BookingDetails", new { bookingId = booking.BookingID })" class="btn btn-outline-info btn-sm">
+                                        View Details
+                                    </a>
+                                </div>
+                            </div>
+                            <hr />
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    <!-- Quick Actions -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <a href="@Url.Action("BrowseVehicles")" class="btn btn-primary btn-block">
+                                <i class="fas fa-search"></i> Browse Available Vehicles
+                            </a>
+                        </div>
+                        <div class="col-md-3">
+                            <a href="@Url.Action("PaymentHistory", "Payment")" class="btn btn-success btn-block">
+                                <i class="fas fa-credit-card"></i> Payment History
+                            </a>
+                        </div>
+                        <div class="col-md-3">
+                            <a href="#" class="btn btn-secondary btn-block" onclick="alert('Profile management coming soon!')">
+                                <i class="fas fa-user"></i> Update Profile
+                            </a>
+                        </div>
+                        <div class="col-md-3">
+                            <a href="#" class="btn btn-info btn-block" onclick="alert('Support coming soon!')">
+                                <i class="fas fa-headset"></i> Contact Support
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Booking History -->
+    @if (Model.BookingHistory.Any())
+    {
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="fas fa-history"></i> Recent Rentals</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Vehicle</th>
+                                        <th>Rental Period</th>
+                                        <th>Total Amount</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var booking in Model.BookingHistory)
+                                    {
+                                        <tr>
+                                            <td>@booking.Vehicle?.Name</td>
+                                            <td>@booking.StartDate.ToString("MMM dd") - @booking.EndDate.ToString("MMM dd, yyyy")</td>
+                                            <td>$@booking.TotalAmount.ToString("F2")</td>
+                                            <td>
+                                                <span class="badge @(booking.Status == "Completed" ? "badge-success" : "badge-secondary")">
+                                                    @booking.Status
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <a href="@Url.Action("BookingDetails", new { bookingId = booking.BookingID })" class="btn btn-sm btn-outline-primary">
+                                                    Details
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script src="https://kit.fontawesome.com/your-fontawesome-kit.js" crossorigin="anonymous"></script>
+}

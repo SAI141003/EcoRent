@@ -1,0 +1,107 @@
+﻿@{
+    ViewData["Title"] = "Home";
+}
+
+<div class="hero container-fluid">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6 text-white">
+                <h1 class="display-4">Find your next eco-friendly ride.</h1>
+                <p class="lead">Sustainable, affordable, and smart car rentals.</p>
+                <p><a class="btn btn-eco btn-lg" asp-controller="Vehicles" asp-action="Index">Search Vehicles</a></p>
+            </div>
+            <div class="col-lg-5 offset-lg-1">
+                <div class="search-card">
+                    <form method="get" asp-controller="Vehicles" asp-action="Index">
+                        <div class="row g-2">
+                            <div class="col-12">
+                                <label class="form-label">Pickup Location</label>
+                                <input class="form-control" placeholder="Vancouver, BC" />
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Drop-off Location</label>
+                                <input class="form-control" placeholder="Burnaby, BC" />
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label">Pickup Date</label>
+                                <input type="date" class="form-control" value="2025-11-11" />
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label">Return Date</label>
+                                <input type="date" class="form-control" value="2025-11-12" />
+                            </div>
+                                <div class="col-12 text-end mt-2">
+                                <button class="btn btn-eco">🔍 Search</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container mt-5">
+    <h3>Featured Vehicles</h3>
+    <div class="row g-3 mt-3">
+        <div class="col-md-6 col-lg-4">
+            <div class="card card-vehicle p-3">
+                <img src="/images/vehicles/vehicle_1.jpg" class="card-img-top" alt="Tesla Model 3" style="height: 200px; object-fit: cover;">
+                <div class="card-body">
+                    <h5 class="card-title">Tesla Model 3 <span class="badge badge-eco ms-2">A+</span></h5>
+                    <p class="card-text">Electric · 2023</p>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <strong>$120/day</strong>
+                        <a class="btn btn-outline-primary" asp-controller="Vehicles" asp-action="Details" asp-route-id="1">View Details</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-4">
+            <div class="card card-vehicle p-3">
+                <img src="/images/vehicles/vehicle_2.jpg" class="card-img-top" alt="Toyota Prius" style="height: 200px; object-fit: cover;">
+                <div class="card-body">
+                    <h5 class="card-title">Toyota Prius <span class="badge badge-eco ms-2">A</span></h5>
+                    <p class="card-text">Hybrid · 2023</p>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <strong>$90/day</strong>
+                        <a class="btn btn-outline-primary" asp-controller="Vehicles" asp-action="Details" asp-route-id="2">View Details</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-4">
+            <div class="card card-vehicle p-3">
+                <img src="/images/vehicles/vehicle_12.jpg" class="card-img-top" alt="Rivian R1T" style="height: 200px; object-fit: cover;">
+                <div class="card-body">
+                    <h5 class="card-title">Rivian R1T <span class="badge badge-eco ms-2">A+</span></h5>
+                    <p class="card-text">Electric Truck · 2023</p>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <strong>$220/day</strong>
+                        <a class="btn btn-outline-primary" asp-controller="Vehicles" asp-action="Details" asp-route-id="12">View Details</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container mt-5">
+    <div class="row text-center">
+        <div class="col-md-4">
+            <i class="fas fa-leaf fa-3x text-success mb-3"></i>
+            <h5>Eco-Friendly</h5>
+            <p>Choose from our wide range of electric and hybrid vehicles to reduce your carbon footprint.</p>
+        </div>
+        <div class="col-md-4">
+            <i class="fas fa-shield-alt fa-3x text-primary mb-3"></i>
+            <h5>Safe & Secure</h5>
+            <p>All our vehicles are regularly maintained and insured for your peace of mind.</p>
+        </div>
+        <div class="col-md-4">
+            <i class="fas fa-clock fa-3x text-warning mb-3"></i>
+            <h5>24/7 Support</h5>
+            <p>Our customer service team is available around the clock to assist you.</p>
+        </div>
+    </div>
+</div>

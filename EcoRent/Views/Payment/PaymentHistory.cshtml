@@ -1,0 +1,126 @@
+@model IEnumerable<EcoRent.Models.Payment>
+
+@{
+    ViewData["Title"] = "Payment History";
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-history"></i> Payment History</h2>
+                <a href="@Url.Action("Dashboard", "Customer")" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Back to Dashboard
+                </a>
+            </div>
+
+            @if (TempData["Message"] != null)
+            {
+                <div class="alert alert-success">
+                    @TempData["Message"]
+                </div>
+            }
+
+            @if (Model.Any())
+            {
+                <div class="card">
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Transaction ID</th>
+                                        <th>Booking ID</th>
+                                        <th>Vehicle</th>
+                                        <th>Amount</th>
+                                        <th>Payment Method</th>
+                                        <th>Payment Date</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var payment in Model)
+                                    {
+                                        <tr>
+                                            <td>
+                                                <code>@payment.TransactionRef</code>
+                                            </td>
+                                            <td>
+                                                <a href="@Url.Action("BookingDetails", "Customer", new { bookingId = payment.BookingID })">
+                                                    #@payment.BookingID
+                                                </a>
+                                            </td>
+                                            <td>@payment.Booking?.Vehicle?.Name</td>
+                                            <td class="text-success fw-bold">$@payment.Amount.ToString("F2")</td>
+                                            <td>@payment.Method</td>
+                                            <td>@payment.PaymentDate.ToString("MMM dd, yyyy HH:mm")</td>
+                                            <td>
+                                                @if (payment.Status == "Completed")
+                                                {
+                                                    <span class="badge bg-success">Completed</span>
+                                                }
+                                                else if (payment.Status == "Pending")
+                                                {
+                                                    <span class="badge bg-warning">Pending</span>
+                                                }
+                                                else if (payment.Status == "Failed")
+                                                {
+                                                    <span class="badge bg-danger">Failed</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge bg-secondary">@payment.Status</span>
+                                                }
+                                            </td>
+                                            <td>
+                                                <a href="@Url.Action("BookingDetails", "Customer", new { bookingId = payment.BookingID })"
+                                                   class="btn btn-sm btn-outline-primary">
+                                                    <i class="fas fa-eye"></i> View Booking
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-3">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="card bg-light">
+                                <div class="card-body text-center">
+                                    <h5>Total Payments</h5>
+                                    <h3 class="text-success">@Model.Count()</h3>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card bg-light">
+                                <div class="card-body text-center">
+                                    <h5>Total Amount Paid</h5>
+                                    <h3 class="text-success">$@Model.Sum(p => p.Amount).ToString("F2")</h3>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="card">
+                    <div class="card-body text-center py-5">
+                        <i class="fas fa-credit-card fa-3x text-muted mb-3"></i>
+                        <h4>No Payment History</h4>
+                        <p class="text-muted">You haven't made any payments yet.</p>
+                        <a href="@Url.Action("BrowseVehicles", "Customer")" class="btn btn-primary">
+                            <i class="fas fa-car"></i> Browse Vehicles
+                        </a>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>

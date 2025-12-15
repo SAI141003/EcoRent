@@ -1,0 +1,145 @@
+@using EcoRent.Models
+@model Booking
+@{
+    ViewData["Title"] = "Booking Details";
+}
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h4><i class="fas fa-file-invoice"></i> Booking Details</h4>
+                    <a href="@Url.Action("Dashboard")" class="btn btn-secondary btn-sm">
+                        <i class="fas fa-arrow-left"></i> Back to Dashboard
+                    </a>
+                </div>
+                <div class="card-body">
+                    <!-- Booking Status -->
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <div class="alert @(Model.Status == "Approved" ? "alert-success" :
+                                           Model.Status == "Pending" ? "alert-warning" :
+                                           Model.Status == "Completed" ? "alert-info" : "alert-secondary")">
+                                <h5><i class="fas fa-info-circle"></i> Status: @Model.Status</h5>
+                                @if (Model.Status == "Pending")
+                                {
+                                    <p class="mb-0">Your booking is pending admin approval. You will receive an email once it's reviewed.</p>
+                                }
+                                else if (Model.Status == "Approved")
+                                {
+                                    <p class="mb-0">Your booking has been approved! Please arrive at the pickup location on time.</p>
+                                }
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Vehicle and Booking Info -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <h6>Vehicle Information</h6>
+                            <div class="card">
+                                <div class="card-body">
+                                    <h5>@Model.Vehicle?.Name</h5>
+                                    <p class="mb-1">@Model.Vehicle?.Year @Model.Vehicle?.Make @Model.Vehicle?.Model</p>
+                                    <p class="mb-1"><span class="badge badge-info">@Model.Vehicle?.FuelType</span></p>
+                                    <p class="mb-0">Eco Rating: @Model.Vehicle?.EcoRating/10 ⭐</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Booking Information</h6>
+                            <div class="card">
+                                <div class="card-body">
+                                    <p><strong>Booking ID:</strong> @Model.BookingID</p>
+                                    <p><strong>Start Date:</strong> @Model.StartDate.ToString("MMM dd, yyyy")</p>
+                                    <p><strong>End Date:</strong> @Model.EndDate.ToString("MMM dd, yyyy")</p>
+                                    <p><strong>Duration:</strong> @((Model.EndDate - Model.StartDate).Days) days</p>
+                                    <p><strong>Created:</strong> @Model.CreatedAt.ToString("MMM dd, yyyy HH:mm")</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Extras -->
+                    @if (Model.BookingExtras != null && Model.BookingExtras.Any())
+                    {
+                        <div class="row mb-4">
+                            <div class="col-12">
+                                <h6>Additional Services</h6>
+                                <div class="card">
+                                    <div class="card-body">
+                                        <div class="table-responsive">
+                                            <table class="table table-sm">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Service</th>
+                                                        <th>Description</th>
+                                                        <th>Quantity</th>
+                                                        <th>Price per Day</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    @foreach (var bookingExtra in Model.BookingExtras)
+                                                    {
+                                                        <tr>
+                                                            <td>@bookingExtra.Extra?.Name</td>
+                                                            <td>@bookingExtra.Extra?.Description</td>
+                                                            <td>@bookingExtra.Quantity</td>
+                                                            <td>$@bookingExtra.Extra?.PricePerDay.ToString("F2")</td>
+                                                        </tr>
+                                                    }
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+
+                    <!-- Price Breakdown -->
+                    <div class="row">
+                        <div class="col-12">
+                            <h6>Price Breakdown</h6>
+                            <div class="card">
+                                <div class="card-body">
+                                    @{
+                                        var days = (Model.EndDate - Model.StartDate).Days;
+                                        var vehicleTotal = Model.Vehicle?.DailyRate * days ?? 0;
+                                        var extrasTotal = Model.BookingExtras?
+                                            .Sum(be => (be.Extra?.PricePerDay ?? 0) * be.Quantity * days) ?? 0;
+                                    }
+
+                                    <div class="row">
+                                        <div class="col-md-8">
+                                            <p class="mb-1">Vehicle rental (@days days × $@Model.Vehicle?.DailyRate.ToString("F2")): $@vehicleTotal.ToString("F2")</p>
+                                            @if (extrasTotal > 0)
+                                            {
+                                                <p class="mb-1">Additional services: $@extrasTotal.ToString("F2")</p>
+                                            }
+                                            <hr />
+                                            <h5 class="text-success">Total Amount: $@Model.TotalAmount.ToString("F2")</h5>
+                                        </div>
+                                        <div class="col-md-4 text-right">
+                                            @if (Model.Status == "Approved")
+                                            {
+                                                <a href="@Url.Action("ProcessPayment", "Payment", new { bookingId = Model.BookingID })" class="btn btn-success">
+                                                    <i class="fas fa-credit-card"></i> Proceed to Payment
+                                                </a>
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://kit.fontawesome.com/your-fontawesome-kit.js" crossorigin="anonymous"></script>
+}

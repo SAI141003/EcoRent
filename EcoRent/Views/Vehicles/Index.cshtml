@@ -1,0 +1,135 @@
+@model EcoRent.Models.VehicleListViewModel
+
+@{
+    ViewData["Title"] = "Vehicles";
+}
+
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>Vehicles</h2>
+        <div class="text-muted">
+            Showing @Model.Vehicles.Count() of @Model.TotalItems vehicles
+        </div>
+    </div>
+
+    <form method="get" class="mb-4">
+        <div class="row g-3">
+            <div class="col-md-3">
+                <input type="text" name="q" class="form-control" placeholder="Search vehicles..." value="@Model.Query" />
+            </div>
+            <div class="col-md-2">
+                <select name="fuelType" class="form-control">
+                    <option value="">All Fuel Types</option>
+                    <option value="Electric" selected="@(Model.FuelType == "Electric")">Electric</option>
+                    <option value="Hybrid" selected="@(Model.FuelType == "Hybrid")">Hybrid</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <input type="number" name="minPrice" class="form-control" placeholder="Min Price" value="@Model.MinPrice" />
+            </div>
+            <div class="col-md-2">
+                <input type="number" name="maxPrice" class="form-control" placeholder="Max Price" value="@Model.MaxPrice" />
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-eco w-100">Search</button>
+            </div>
+        </div>
+        <input type="hidden" name="page" value="1" />
+    </form>
+
+    <div class="vehicles-grid">
+        @foreach (var v in Model.Vehicles)
+        {
+            <div class="vehicle-card card-vehicle">
+                <div class="vehicle-image shimmer" data-src="@v.ImageUrl" role="img" aria-label="@v.Name"></div>
+                <div class="vehicle-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <div class="vehicle-title">@v.Name</div>
+                            <div class="vehicle-meta">@v.Make @if(!string.IsNullOrEmpty(v.Model)){<text>&middot; @v.Model</text>} • @v.Year</div>
+                        </div>
+                        <div class="text-end">
+                            <div class="vehicle-rate">@String.Format("${0}/day", v.DailyRate)</div>
+                            @if (v.Status == "Available") { <div class="badge-available mt-1">Available</div> }
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <div class="small text-muted">@v.FuelType</div>
+                    <div>
+                        <a class="btn btn-sm btn-outline-primary" asp-controller="Vehicles" asp-action="Details" asp-route-id="@v.VehicleID">Details</a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    @if (Model.TotalPages > 1)
+    {
+        <nav aria-label="Vehicle pagination" class="mt-4">
+            <ul class="pagination justify-content-center">
+                @if (Model.HasPreviousPage)
+                {
+                    <li class="page-item">
+                        <a class="page-link" href="@Url.Action("Index", new {
+                            q = Model.Query,
+                            fuelType = Model.FuelType,
+                            minPrice = Model.MinPrice,
+                            maxPrice = Model.MaxPrice,
+                            page = Model.CurrentPage - 1,
+                            pageSize = Model.PageSize
+                        })" aria-label="Previous">
+                            <span aria-hidden="true">&laquo;</span>
+                        </a>
+                    </li>
+                }
+                else
+                {
+                    <li class="page-item disabled">
+                        <span class="page-link">&laquo;</span>
+                    </li>
+                }
+
+                @for (int i = Math.Max(1, Model.CurrentPage - 2); i <= Math.Min(Model.TotalPages, Model.CurrentPage + 2); i++)
+                {
+                    <li class="page-item @(i == Model.CurrentPage ? "active" : "")">
+                        <a class="page-link" href="@Url.Action("Index", new {
+                            q = Model.Query,
+                            fuelType = Model.FuelType,
+                            minPrice = Model.MinPrice,
+                            maxPrice = Model.MaxPrice,
+                            page = i,
+                            pageSize = Model.PageSize
+                        })">@i</a>
+                    </li>
+                }
+
+                @if (Model.HasNextPage)
+                {
+                    <li class="page-item">
+                        <a class="page-link" href="@Url.Action("Index", new {
+                            q = Model.Query,
+                            fuelType = Model.FuelType,
+                            minPrice = Model.MinPrice,
+                            maxPrice = Model.MaxPrice,
+                            page = Model.CurrentPage + 1,
+                            pageSize = Model.PageSize
+                        })" aria-label="Next">
+                            <span aria-hidden="true">&raquo;</span>
+                        </a>
+                    </li>
+                }
+                else
+                {
+                    <li class="page-item disabled">
+                        <span class="page-link">&raquo;</span>
+                    </li>
+                }
+            </ul>
+        </nav>
+
+        <div class="text-center text-muted mt-2">
+            Page @Model.CurrentPage of @Model.TotalPages
+        </div>
+    }
+</div>

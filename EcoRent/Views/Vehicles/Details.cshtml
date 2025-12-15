@@ -1,0 +1,52 @@
+@model EcoRent.Models.VehicleViewModel
+
+@{
+    ViewData["Title"] = "Vehicle Details";
+}
+
+<div class="container mt-3">
+    @if (TempData["Message"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["Message"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    <div class="row">
+        <div class="col-md-6">
+            <img src="@Model.ImageUrl" class="img-fluid rounded" alt="@Model.Name" />
+        </div>
+        <div class="col-md-6">
+            <h2>@Model.Name <span class="badge badge-eco ms-2">@Model.EcoRating</span></h2>
+            <p>@Model.FuelType · @Model.Year</p>
+            <p><strong>@String.Format("${0}/day", Model.DailyRate)</strong></p>
+            <p>@Model.Status</p>
+            @if (Model.Status == "Available")
+            {
+                <form asp-action="Book" method="post">
+                    <input type="hidden" name="vehicleId" value="@Model.VehicleID" />
+                    <div class="form-group">
+                        <label for="startDate">Start Date</label>
+                        <input type="date" id="startDate" name="startDate" class="form-control" required />
+                    </div>
+                    <div class="form-group">
+                        <label for="endDate">End Date</label>
+                        <input type="date" id="endDate" name="endDate" class="form-control" required />
+                    </div>
+                    <button type="submit" class="btn btn-eco">Book Now</button>
+                </form>
+            }
+            else
+            {
+                <p class="text-muted">Not available for booking.</p>
+            }
+        </div>
+    </div>
+</div>

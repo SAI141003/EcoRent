@@ -1,0 +1,110 @@
+@using EcoRent.Models
+@model IEnumerable<Extra>
+@{
+    ViewData["Title"] = "Manage Extras";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1>Manage Extra Services</h1>
+                <div>
+                    <a href="@Url.Action("CreateExtra")" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Add New Extra
+                    </a>
+                    <a href="@Url.Action("Index")" class="btn btn-secondary ml-2">
+                        <i class="fas fa-arrow-left"></i> Back to Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (TempData["Message"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["Message"]
+            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                <span aria-hidden="true">&times;</span>
+            </button>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @TempData["Error"]
+            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                <span aria-hidden="true">&times;</span>
+            </button>
+        </div>
+    }
+
+    @if (Model.Any())
+    {
+        <div class="card">
+            <div class="card-header">
+                <h5>Extra Services (@Model.Count())</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Description</th>
+                                <th>Price</th>
+                                <th>Status</th>
+                                <th>Created</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var extra in Model)
+                            {
+                                <tr>
+                                    <td>@extra.Name</td>
+                                    <td>@extra.Description</td>
+                                    <td>$@extra.PricePerDay.ToString("F2")</td>
+                                    <td>
+                                        <span class="badge @(extra.IsActive ? "badge-success" : "badge-danger")">
+                                            @(extra.IsActive ? "Active" : "Inactive")
+                                        </span>
+                                    </td>
+                                    <td>@extra.CreatedAt.ToString("MMM dd, yyyy")</td>
+                                    <td>
+                                        <a href="@Url.Action("EditExtra", new { id = extra.ExtraID })" class="btn btn-primary btn-sm">
+                                            <i class="fas fa-edit"></i> Edit
+                                        </a>
+                                        <form method="post" action="@Url.Action("ToggleExtraStatus")" class="d-inline ml-2">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@extra.ExtraID" />
+                                            <button type="submit" class="btn @(extra.IsActive ? "btn-warning" : "btn-success") btn-sm" onclick="return confirm('Are you sure you want to @(extra.IsActive ? "deactivate" : "activate") this extra service?')">
+                                                <i class="fas fa-@(extra.IsActive ? "eye-slash" : "eye")"></i> @(extra.IsActive ? "Deactivate" : "Activate")
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="card">
+            <div class="card-body text-center">
+                <h5 class="text-muted">No extra services found</h5>
+                <p class="text-muted">Start by adding your first extra service.</p>
+                <a href="@Url.Action("CreateExtra")" class="btn btn-primary">Add First Extra</a>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script src="https://kit.fontawesome.com/your-fontawesome-kit.js" crossorigin="anonymous"></script>
+}

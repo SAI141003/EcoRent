@@ -1,0 +1,105 @@
+@using EcoRent.Models
+@model IEnumerable<Vehicle>
+@{
+    ViewData["Title"] = "Browse Vehicles";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1>Browse Available Vehicles</h1>
+                <a href="@Url.Action("Dashboard")" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Back to Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search and Filter -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <form method="get" class="form-inline">
+                        <div class="form-group mr-3">
+                            <input type="text" name="search" value="@ViewBag.Search" class="form-control" placeholder="Search by make, model, or name" />
+                        </div>
+                        <div class="form-group mr-3">
+                            <select name="fuelType" class="form-control">
+                                <option value="">All Fuel Types</option>
+                                <option value="Electric" selected="@(ViewBag.FuelType == "Electric")">Electric</option>
+                                <option value="Hybrid" selected="@(ViewBag.FuelType == "Hybrid")">Hybrid</option>
+                                <option value="Gasoline" selected="@(ViewBag.FuelType == "Gasoline")">Gasoline</option>
+                                <option value="Diesel" selected="@(ViewBag.FuelType == "Diesel")">Diesel</option>
+                            </select>
+                        </div>
+                        <div class="form-group mr-3">
+                            <input type="date" name="startDate" value="@ViewBag.StartDate" class="form-control" />
+                        </div>
+                        <div class="form-group mr-3">
+                            <input type="date" name="endDate" value="@ViewBag.EndDate" class="form-control" />
+                        </div>
+                        <button type="submit" class="btn btn-primary mr-2">
+                            <i class="fas fa-search"></i> Search
+                        </button>
+                        <a href="@Url.Action("BrowseVehicles")" class="btn btn-outline-secondary">
+                            <i class="fas fa-times"></i> Clear
+                        </a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Vehicles Grid -->
+    @if (Model.Any())
+    {
+        <div class="row">
+            @foreach (var vehicle in Model)
+            {
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">@vehicle.Name</h5>
+                            <p class="card-text">
+                                <strong>@vehicle.Year @vehicle.Make @vehicle.Model</strong><br />
+                                <span class="badge badge-info">@vehicle.FuelType</span><br />
+                                <small class="text-muted">Eco Rating: @vehicle.EcoRating/10</small>
+                            </p>
+                            <div class="row">
+                                <div class="col-6">
+                                    <p class="mb-1"><strong>$@vehicle.DailyRate.ToString("F2")</strong></p>
+                                    <small class="text-muted">per day</small>
+                                </div>
+                                <div class="col-6 text-right">
+                                    <a href="@Url.Action("BookVehicle", new { vehicleId = vehicle.VehicleID, startDate = ViewBag.StartDate, endDate = ViewBag.EndDate })" class="btn btn-success btn-sm">
+                                        <i class="fas fa-calendar-plus"></i> Book Now
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-body text-center">
+                        <h5 class="text-muted">No vehicles found</h5>
+                        <p class="text-muted">Try adjusting your search criteria or check back later for more available vehicles.</p>
+                        <a href="@Url.Action("BrowseVehicles")" class="btn btn-primary">Show All Vehicles</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script src="https://kit.fontawesome.com/your-fontawesome-kit.js" crossorigin="anonymous"></script>
+}

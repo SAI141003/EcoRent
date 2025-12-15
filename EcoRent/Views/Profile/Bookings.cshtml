@@ -1,0 +1,98 @@
+@model EcoRent.Controllers.BookingsViewModel
+
+@{
+    ViewData["Title"] = "My Bookings";
+}
+
+<div class="container mt-4">
+    <h2>My Bookings</h2>
+
+    @if (Model.UpcomingBookings.Any())
+    {
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5>Upcoming Bookings</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    @foreach (var booking in Model.UpcomingBookings)
+                    {
+                        <div class="col-md-6 col-lg-4 mb-3">
+                            <div class="card h-100">
+                                <div class="card-body">
+                                    <h6 class="card-title">@booking.Vehicle?.Name</h6>
+                                    <p class="card-text">
+                                        <strong>Start:</strong> @booking.StartDate.ToString("MMM dd, yyyy")<br />
+                                        <strong>End:</strong> @booking.EndDate.ToString("MMM dd, yyyy")<br />
+                                        <strong>Total:</strong> $@String.Format("{0:F2}", booking.TotalAmount)
+                                    </p>
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <span class="badge bg-success">Upcoming</span>
+                                        @if ((booking.StartDate - DateTime.UtcNow).TotalHours >= 24)
+                                        {
+                                            <form asp-action="CancelBooking" method="post" class="d-inline">
+                                                <input type="hidden" name="bookingId" value="@booking.BookingID" />
+                                                <button type="submit" class="btn btn-sm btn-outline-danger"
+                                                        onclick="return confirm('Are you sure you want to cancel this booking?')">Cancel</button>
+                                            </form>
+                                        }
+                                        else
+                                        {
+                                            <small class="text-muted">Cannot cancel within 24h</small>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+
+    @if (Model.PastBookings.Any())
+    {
+        <div class="card">
+            <div class="card-header">
+                <h5>Past Bookings</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    @foreach (var booking in Model.PastBookings)
+                    {
+                        <div class="col-md-6 col-lg-4 mb-3">
+                            <div class="card h-100">
+                                <div class="card-body">
+                                    <h6 class="card-title">@booking.Vehicle?.Name</h6>
+                                    <p class="card-text">
+                                        <strong>Start:</strong> @booking.StartDate.ToString("MMM dd, yyyy")<br />
+                                        <strong>End:</strong> @booking.EndDate.ToString("MMM dd, yyyy")<br />
+                                        <strong>Total:</strong> $@String.Format("{0:F2}", booking.TotalAmount)
+                                    </p>
+                                    @if (booking.Status == "Cancelled")
+                                    {
+                                        <span class="badge bg-danger">Cancelled</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">Completed</span>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+
+    @if (!Model.UpcomingBookings.Any() && !Model.PastBookings.Any())
+    {
+        <div class="text-center mt-5">
+            <i class="fas fa-calendar-alt fa-3x text-muted mb-3"></i>
+            <h4>No bookings yet</h4>
+            <p>Start your eco-friendly journey by booking a vehicle!</p>
+            <a asp-controller="Vehicles" asp-action="Index" class="btn btn-eco">Browse Vehicles</a>
+        </div>
+    }
+</div>

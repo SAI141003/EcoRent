@@ -1,0 +1,164 @@
+@model EcoRent.Models.PaymentViewModel
+
+@{
+    ViewData["Title"] = "Process Payment";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0"><i class="fas fa-credit-card"></i> Process Payment</h4>
+                </div>
+                <div class="card-body">
+                    @if (TempData["Error"] != null)
+                    {
+                        <div class="alert alert-danger">
+                            @TempData["Error"]
+                        </div>
+                    }
+
+                    <!-- Booking Summary -->
+                    <div class="booking-summary mb-4 p-3 bg-light rounded">
+                        <h5>Booking Summary</h5>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <p><strong>Vehicle:</strong> @Model.Booking?.Vehicle?.Name</p>
+                                <p><strong>Pickup Date:</strong> @Model.Booking?.StartDate.ToString("MMM dd, yyyy")</p>
+                                <p><strong>Return Date:</strong> @Model.Booking?.EndDate.ToString("MMM dd, yyyy")</p>
+                            </div>
+                            <div class="col-md-6">
+                                <p><strong>Duration:</strong> @((Model.Booking?.EndDate - Model.Booking?.StartDate)?.Days) days</p>
+                                <p><strong>Base Price:</strong> $@Model.Booking?.Vehicle?.DailyRate.ToString("F2")/day</p>
+                                @if (Model.Booking?.BookingExtras != null && Model.Booking.BookingExtras.Any())
+                                {
+                                    <p><strong>Extras:</strong></p>
+                                    <ul class="mb-1">
+                                        @foreach (var extra in Model.Booking.BookingExtras)
+                                        {
+                                            <li>@extra.Extra?.Name - $@extra.Extra?.PricePerDay.ToString("F2")</li>
+                                        }
+                                    </ul>
+                                }
+                            </div>
+                        </div>
+                        <hr>
+                        <div class="text-end">
+                            <h4 class="text-success">Total Amount: $@Model.Amount.ToString("F2")</h4>
+                        </div>
+                    </div>
+
+                    <form asp-action="ProcessPayment" method="post">
+                        @Html.AntiForgeryToken()
+
+                        <input type="hidden" asp-for="BookingID" />
+                        <input type="hidden" asp-for="Amount" />
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label asp-for="PaymentMethod" class="form-label"></label>
+                                    <select asp-for="PaymentMethod" class="form-select" required>
+                                        <option value="">Select Payment Method</option>
+                                        <option value="Credit Card">Credit Card</option>
+                                        <option value="Debit Card">Debit Card</option>
+                                        <option value="PayPal">PayPal</option>
+                                    </select>
+                                    <span asp-validation-for="PaymentMethod" class="text-danger"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="cardDetails" style="display: none;">
+                            <h5 class="mb-3">Card Details</h5>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label asp-for="CardNumber" class="form-label"></label>
+                                        <input asp-for="CardNumber" class="form-control" placeholder="1234 5678 9012 3456" maxlength="19" />
+                                        <span asp-validation-for="CardNumber" class="text-danger"></span>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="mb-3">
+                                        <label asp-for="ExpiryDate" class="form-label"></label>
+                                        <input asp-for="ExpiryDate" class="form-control" placeholder="MM/YY" maxlength="5" />
+                                        <span asp-validation-for="ExpiryDate" class="text-danger"></span>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="mb-3">
+                                        <label asp-for="CVV" class="form-label"></label>
+                                        <input asp-for="CVV" class="form-control" placeholder="123" maxlength="4" />
+                                        <span asp-validation-for="CVV" class="text-danger"></span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label asp-for="CardholderName" class="form-label"></label>
+                                <input asp-for="CardholderName" class="form-control" placeholder="John Doe" />
+                                <span asp-validation-for="CardholderName" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="BillingAddress" class="form-label"></label>
+                            <textarea asp-for="BillingAddress" class="form-control" rows="3" placeholder="Leave blank if same as profile address"></textarea>
+                            <span asp-validation-for="BillingAddress" class="text-danger"></span>
+                        </div>
+
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle"></i>
+                            <strong>Security Note:</strong> This is a demo application. In a real-world scenario,
+                            payment processing would be handled by a secure payment gateway like Stripe or PayPal.
+                        </div>
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="@Url.Action("BookingDetails", "Customer", new { bookingId = Model.BookingID })" class="btn btn-secondary me-md-2">
+                                <i class="fas fa-arrow-left"></i> Back to Booking
+                            </a>
+                            <button type="submit" class="btn btn-success">
+                                <i class="fas fa-credit-card"></i> Process Payment - $@Model.Amount.ToString("F2")
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            // Show/hide card details based on payment method
+            $('#PaymentMethod').change(function() {
+                var method = $(this).val();
+                if (method === 'Credit Card' || method === 'Debit Card') {
+                    $('#cardDetails').show();
+                    $('#CardNumber, #ExpiryDate, #CVV, #CardholderName').attr('required', 'required');
+                } else {
+                    $('#cardDetails').hide();
+                    $('#CardNumber, #ExpiryDate, #CVV, #CardholderName').removeAttr('required');
+                }
+            });
+
+            // Format card number with spaces
+            $('#CardNumber').on('input', function() {
+                var value = $(this).val().replace(/\s+/g, '').replace(/[^0-9]/gi, '');
+                var formattedValue = value.match(/.{1,4}/g)?.join(' ') || '';
+                $(this).val(formattedValue);
+            });
+
+            // Format expiry date
+            $('#ExpiryDate').on('input', function() {
+                var value = $(this).val().replace(/\D/g, '');
+                if (value.length >= 2) {
+                    value = value.substring(0, 2) + '/' + value.substring(2, 4);
+                }
+                $(this).val(value);
+            });
+        });
+    </script>
+}
